@@ -1,6 +1,6 @@
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'https://server.flopp.app',
+  BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
   ENDPOINTS: {
     AUTH: {
       SIGN_UP: '/api/auth/sign-up',

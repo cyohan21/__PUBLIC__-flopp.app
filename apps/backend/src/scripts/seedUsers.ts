@@ -104,7 +104,11 @@ async function seedUsers() {
       console.log(`Created user: ${user.username} (${user.name})`);
 
       // Create account record for authentication
-      const seedPassword = process.env.SEED_USER_PASSWORD || 'password123';
+      const seedPassword = process.env.SEED_USER_PASSWORD;
+      if (!seedPassword) {
+        console.warn('SEED_USER_PASSWORD environment variable not set, skipping user creation');
+        continue;
+      }
       const hashedPassword = await bcrypt.hash(seedPassword, 12);
       
       await prisma.account.create({

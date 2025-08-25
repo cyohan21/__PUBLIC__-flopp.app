@@ -34,7 +34,7 @@
           {
             "CFBundleTypeRole": "Editor",
             "CFBundleURLSchemes": [
-              "com.googleusercontent.apps.892443858179-n3lq8jvf3c0hlptvq6b4nc69q031vhi9"
+              "your-google-oauth-client-id-here"
             ]
           }
         ]
@@ -105,7 +105,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "97e72ce8-d250-4fc5-98bd-4185ca8d3102"
+        "projectId": "your-eas-project-id-here"
       }
     }
   }
