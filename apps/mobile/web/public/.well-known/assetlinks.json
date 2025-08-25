@@ -1,0 +1,10 @@
+[
+    {
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.cyohan21.floppmvp",
+        "sha256_cert_fingerprints": ["E8:21:9A:48:F7:82:FF:E2:A7:A5:88:B8:D8:91:2C:8B:DF:B0:C6:25:CC:DE:DD:3E:C7:F5:52:3E:D8:58:3E:6B"]
+      }
+    }
+  ]

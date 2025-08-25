@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DEV_DB_URL")
+}
+
+model User {
+  id                     String          @id @default(uuid())
+  name                   String
+  email                  String?         @unique
+  emailVerified          Boolean?        @default(false)
+  image                  String?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @default(now())
+  username               String?         @unique
+  displayUsername        String?
+  firstName              String?
+  lastName               String?
+  phoneNumber            String          @unique
+  phoneNumberVerified    Boolean?        @default(false)
+  walkthroughCompleted   Boolean         @default(false)
+  isPrivateAccount       Boolean         @default(false)
+  usernameChangedAt      DateTime?
+  oneSignalPlayerId      String?
+  notificationPreferences String         @default("all") // "none", "messages_only", "all"
+  accounts               Account[]
+  friendsReceived        Friend[]        @relation("FriendsReceived")
+  friendsInitiated       Friend[]        @relation("FriendsInitiated")
+  receivedFriendRequests FriendRequest[] @relation("ReceivedFriendRequests")
+  sentFriendRequests     FriendRequest[] @relation("SentFriendRequests")
+
+
+  @@map("user")
+}
+
+model Account {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now())
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
+}
+
+model Report {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now()) @map("CreatedAt")
+  type        String   @map("Type")
+  description String   @map("Description")
+
+  @@map("report")
+}
+
+model FriendRequest {
+  id         String   @id @default(uuid())
+  senderId   String
+  receiverId String
+  status     String   @default("pending")
+  message    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+  receiver   User     @relation("ReceivedFriendRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+  sender     User     @relation("SentFriendRequests", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@map("friend_request")
+}
+
+model Follow {
+  id           String   @id @default(uuid())
+  userId       String
+  targetUserId String
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, targetUserId])
+  @@map("follow")
+}
+
+model FollowRequest {
+  id         String   @id @default(uuid())
+  senderId   String
+  receiverId String
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@unique([senderId, receiverId])
+  @@map("follow_request")
+}
+
+model FollowNotification {
+  id            String   @id @default(uuid())
+  followerId    String
+  targetUserId  String
+  createdAt     DateTime @default(now())
+
+  @@unique([followerId, targetUserId])
+  @@map("follow_notification")
+}
+
+model Friend {
+  id        String   @id @default(uuid())
+  userId    String
+  friendId  String
+  createdAt DateTime @default(now())
+  friend    User     @relation("FriendsReceived", fields: [friendId], references: [id], onDelete: Cascade)
+  user      User     @relation("FriendsInitiated", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, friendId])
+  @@map("friend")
+}
+
+model Notification {
+  id         String   @id @default(uuid())
+  userId     String   // The user who receives this notification
+  type       String   // 'follow_request', 'like', 'comment', 'mention', 'new_follower'
+  title      String   // Display title
+  message    String?  // Optional message content
+  isRead     Boolean  @default(false)
+  senderId   String?  // The user who triggered this notification
+  postId     String?  // Related post ID (for likes, comments, mentions)
+  data       String?  // JSON string for additional data
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("notification")
+}
+
+model Feedback {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  upvotes     Int      @default(0)
+  downvotes   Int      @default(0)
+  votes       Int      @default(0) // computed aggregate: upvotes - downvotes (maintained in controller)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("feedback")
+}
